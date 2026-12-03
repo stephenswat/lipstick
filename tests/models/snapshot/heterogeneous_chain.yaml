@@ -1,0 +1,83 @@
+# A five-step chain on a host with a CPU, two different GPUs and an FPGA.
+# The GPUs share a PCIe switch (modelled as a pass-through device), the FPGA
+# has its own half-duplex link, and the two GPUs have a direct
+# peer-to-peer link.
+#
+# The expected value in the test is the result of the solver, not a
+# derivation.
+datatypes:
+  hits:
+    size: 12
+  measurements:
+    size: 9
+  spacepoints:
+    size: 15
+  seeds:
+    size: 4
+  prototracks:
+    size: 6
+  tracks:
+    size: 3
+devices:
+  - cpu
+  - pcie_switch
+  - gpu_a
+  - gpu_b
+  - fpga
+interconnects:
+  - {source: cpu, destination: pcie_switch, bandwidth: 2600}
+  - {source: pcie_switch, destination: cpu, bandwidth: 2600}
+  - {source: pcie_switch, destination: gpu_a, bandwidth: 1600}
+  - {source: gpu_a, destination: pcie_switch, bandwidth: 1600}
+  - {source: pcie_switch, destination: gpu_b, bandwidth: 1600}
+  - {source: gpu_b, destination: pcie_switch, bandwidth: 1600}
+  - {source: gpu_a, destination: gpu_b, bandwidth: 900}
+  - {source: gpu_b, destination: gpu_a, bandwidth: 900}
+  - source: cpu
+    destination: fpga
+    bandwidth: 700
+    bidirectional: true
+algorithms:
+  measurement_formation:
+    in_type: hits
+    out_type: measurements
+    implementations:
+      - {device: cpu, throughput: 21.5}
+      - {device: gpu_a, throughput: 160.0}
+      - {device: gpu_b, throughput: 95.0}
+      - {device: fpga, throughput: 240.0}
+  spacepoint_formation:
+    in_type: measurements
+    out_type: spacepoints
+    implementations:
+      - {device: cpu, throughput: 33.0}
+      - {device: gpu_a, throughput: 210.0}
+      - {device: gpu_b, throughput: 260.0}
+  seed_finding:
+    in_type: spacepoints
+    out_type: seeds
+    implementations:
+      - {device: cpu, throughput: 4.7}
+      - {device: gpu_a, throughput: 61.0}
+      - {device: gpu_b, throughput: 38.0}
+      - {device: fpga, throughput: 120.0}
+  track_finding:
+    in_type: seeds
+    out_type: prototracks
+    implementations:
+      - {device: cpu, throughput: 9.1}
+      - {device: gpu_a, throughput: 44.0}
+      - {device: gpu_b, throughput: 72.0}
+  track_fitting:
+    in_type: prototracks
+    out_type: tracks
+    implementations:
+      - {device: cpu, throughput: 18.0}
+      - {device: gpu_a, throughput: 130.0}
+      - {device: gpu_b, throughput: 115.0}
+source:
+  type: hits
+  device: cpu
+sink:
+  type: tracks
+  device: cpu

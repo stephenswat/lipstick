@@ -1,0 +1,83 @@
+# Example event filter farm.
+#
+# One ingress/storage server with a 400 Gbps NIC, connected through a switch
+# to two GPU servers with 100 Gbps NICs each. In each GPU server, the host
+# and the GPU are connected by a PCIe bus at 25 GB/s.
+#
+# Units: data sizes are in bytes, bandwidths are in bytes/s, and algorithm
+# throughputs are in events/s.
+#
+#   400 Gbps = 50.0 GB/s = 50000000000 B/s
+#   100 Gbps = 12.5 GB/s = 12500000000 B/s
+#   PCIe     = 25.0 GB/s = 25000000000 B/s
+#
+# All links are full-duplex, so each link is two one-way interconnects. The
+# `bidirectional` flag would make both directions share one bandwidth.
+#
+# The switch is a device without algorithms, so data only passes through it.
+# It has no backplane limit.
+datatypes:
+  raw:
+    size: 20000000 # 20 MB input event
+  processed:
+    size: 50000000 # 50 MB output event
+devices:
+  - ingress
+  - switch
+  - host1
+  - gpu1
+  - host2
+  - gpu2
+interconnects:
+  # Ingress server <-> switch, 400 Gbps Ethernet.
+  - source: ingress
+    destination: switch
+    bandwidth: 50000000000
+  - source: switch
+    destination: ingress
+    bandwidth: 50000000000
+  # Switch <-> GPU server 1, 100 Gbps Ethernet.
+  - source: switch
+    destination: host1
+    bandwidth: 12500000000
+  - source: host1
+    destination: switch
+    bandwidth: 12500000000
+  # Switch <-> GPU server 2, 100 Gbps Ethernet.
+  - source: switch
+    destination: host2
+    bandwidth: 12500000000
+  - source: host2
+    destination: switch
+    bandwidth: 12500000000
+  # GPU server 1, host <-> GPU over PCIe.
+  - source: host1
+    destination: gpu1
+    bandwidth: 25000000000
+  - source: gpu1
+    destination: host1
+    bandwidth: 25000000000
+  # GPU server 2, host <-> GPU over PCIe.
+  - source: host2
+    destination: gpu2
+    bandwidth: 25000000000
+  - source: gpu2
+    destination: host2
+    bandwidth: 25000000000
+algorithms:
+  event_filter:
+    in_type: raw
+    out_type: processed
+    implementations:
+      - device: gpu1
+        throughput: 300
+      - device: gpu2
+        throughput: 300
+# Raw events start on the ingress server, and processed events must return
+# to it.
+source:
+  type: raw
+  device: ingress
+sink:
+  type: processed
+  device: ingress

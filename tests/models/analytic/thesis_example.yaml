@@ -1,0 +1,34 @@
+datatypes:
+  A:
+    size: 1
+  B:
+    size: 1
+  C:
+    size: 1
+devices:
+  - d1
+  - d2
+interconnects:
+  - source: d1
+    destination: d2
+    bandwidth: 100
+    bidirectional: true
+algorithms:
+  k1:
+    in_type: A
+    out_type: B
+    implementations:
+      - device: d1
+        throughput: 5000
+      - device: d2
+        throughput: 500000000000
+  k2:
+    in_type: B
+    out_type: C
+    implementations:
+      - device: d1
+        throughput: 10000
+      - device: d2
+        throughput: 10
+source: A
+sink: C

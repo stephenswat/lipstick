@@ -1,0 +1,26 @@
+# Two algorithms map A to B on the same device. Both would become the same
+# graph edge, so graph construction must fail, and must not silently keep only
+# the algorithm that comes last.
+datatypes:
+  A:
+    size: 1
+  B:
+    size: 1
+devices:
+  - d1
+interconnects: []
+algorithms:
+  slow:
+    in_type: A
+    out_type: B
+    implementations:
+      - device: d1
+        throughput: 10
+  fast:
+    in_type: A
+    out_type: B
+    implementations:
+      - device: d1
+        throughput: 100
+source: A
+sink: B

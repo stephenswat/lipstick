@@ -1,0 +1,31 @@
+# Two algorithms in a chain on one device, which shares its time between them.
+#
+# For a throughput x, the device needs x/100 + x/300 <= 1 of its time, so
+# x = 1 / (1/100 + 1/300) = 75.
+#
+# Expected: 75
+datatypes:
+  A:
+    size: 1
+  B:
+    size: 1
+  C:
+    size: 1
+devices:
+  - d1
+interconnects: []
+algorithms:
+  k1:
+    in_type: A
+    out_type: B
+    implementations:
+      - device: d1
+        throughput: 100
+  k2:
+    in_type: B
+    out_type: C
+    implementations:
+      - device: d1
+        throughput: 300
+source: A
+sink: C

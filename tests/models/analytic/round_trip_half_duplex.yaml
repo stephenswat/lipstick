@@ -1,0 +1,33 @@
+# The same as round_trip_full_duplex.yaml, but with one bidirectional
+# interconnect. Both directions share one bandwidth.
+#
+# For a throughput x, the link needs x * 1 (A out) + x * 2 (B back) <= 100,
+# so x = 100 / 3.
+#
+# Expected: 100/3
+datatypes:
+  A:
+    size: 1
+  B:
+    size: 2
+devices:
+  - d1
+  - d2
+interconnects:
+  - source: d1
+    destination: d2
+    bandwidth: 100
+    bidirectional: true
+algorithms:
+  k:
+    in_type: A
+    out_type: B
+    implementations:
+      - device: d2
+        throughput: 1000
+source:
+  type: A
+  device: d1
+sink:
+  type: B
+  device: d1

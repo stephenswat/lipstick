@@ -1,0 +1,38 @@
+# A goes from d1 to d2, d2 runs k, and B comes back to d1. The two directions
+# are separate interconnects, so each has its own bandwidth.
+#
+#   d1 -> d2 carries A (size 1): 100 / 1 = 100 events/s
+#   d2 -> d1 carries B (size 2): 100 / 2 =  50 events/s
+#   k on d2:                               1000 events/s
+#
+# The return link is the bottleneck.
+#
+# Expected: 50
+datatypes:
+  A:
+    size: 1
+  B:
+    size: 2
+devices:
+  - d1
+  - d2
+interconnects:
+  - source: d1
+    destination: d2
+    bandwidth: 100
+  - source: d2
+    destination: d1
+    bandwidth: 100
+algorithms:
+  k:
+    in_type: A
+    out_type: B
+    implementations:
+      - device: d2
+        throughput: 1000
+source:
+  type: A
+  device: d1
+sink:
+  type: B
+  device: d1

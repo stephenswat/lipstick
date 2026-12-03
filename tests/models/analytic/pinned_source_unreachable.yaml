@@ -1,0 +1,26 @@
+# The source is pinned to d1, but only d2 can run k, and no interconnect
+# connects the two devices.
+#
+# A cannot get to d2, so no flow is possible.
+#
+# Expected: 0
+datatypes:
+  A:
+    size: 1
+  B:
+    size: 1
+devices:
+  - d1
+  - d2
+interconnects: []
+algorithms:
+  k:
+    in_type: A
+    out_type: B
+    implementations:
+      - device: d2
+        throughput: 100
+source:
+  type: A
+  device: d1
+sink: B

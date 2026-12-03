@@ -1,0 +1,83 @@
+# A small farm: an ingress server, one switch, and three worker servers. Each
+# worker has a CPU and a GPU on PCIe. Workers 1 and 2 have a 100G NIC, and
+# worker 3 has a 200G NIC and a faster GPU. The chain has four steps, and some
+# steps can run on the CPU or the GPU.
+#
+# Units: bytes, bytes/s, and events/s. The expected value in the test is the
+# result of the solver, not a derivation.
+datatypes:
+  raw:
+    size: 20000000
+  decoded:
+    size: 30000000
+  clusters:
+    size: 8000000
+  tracks:
+    size: 2000000
+  summary:
+    size: 500000
+devices:
+  - ingress
+  - switch
+  - cpu1
+  - gpu1
+  - cpu2
+  - gpu2
+  - cpu3
+  - gpu3
+interconnects:
+  - {source: ingress, destination: switch, bandwidth: 50000000000}
+  - {source: switch, destination: ingress, bandwidth: 50000000000}
+  - {source: switch, destination: cpu1, bandwidth: 12500000000}
+  - {source: cpu1, destination: switch, bandwidth: 12500000000}
+  - {source: switch, destination: cpu2, bandwidth: 12500000000}
+  - {source: cpu2, destination: switch, bandwidth: 12500000000}
+  - {source: switch, destination: cpu3, bandwidth: 25000000000}
+  - {source: cpu3, destination: switch, bandwidth: 25000000000}
+  - {source: cpu1, destination: gpu1, bandwidth: 25000000000}
+  - {source: gpu1, destination: cpu1, bandwidth: 25000000000}
+  - {source: cpu2, destination: gpu2, bandwidth: 25000000000}
+  - {source: gpu2, destination: cpu2, bandwidth: 25000000000}
+  - {source: cpu3, destination: gpu3, bandwidth: 32000000000}
+  - {source: gpu3, destination: cpu3, bandwidth: 32000000000}
+algorithms:
+  decode:
+    in_type: raw
+    out_type: decoded
+    implementations:
+      - {device: cpu1, throughput: 900}
+      - {device: cpu2, throughput: 900}
+      - {device: cpu3, throughput: 1100}
+  clustering:
+    in_type: decoded
+    out_type: clusters
+    implementations:
+      - {device: cpu1, throughput: 120}
+      - {device: cpu2, throughput: 120}
+      - {device: cpu3, throughput: 150}
+      - {device: gpu1, throughput: 1500}
+      - {device: gpu2, throughput: 1500}
+      - {device: gpu3, throughput: 2600}
+  tracking:
+    in_type: clusters
+    out_type: tracks
+    implementations:
+      - {device: cpu1, throughput: 40}
+      - {device: cpu2, throughput: 40}
+      - {device: cpu3, throughput: 55}
+      - {device: gpu1, throughput: 310}
+      - {device: gpu2, throughput: 310}
+      - {device: gpu3, throughput: 540}
+  selection:
+    in_type: tracks
+    out_type: summary
+    implementations:
+      - {device: cpu1, throughput: 4000}
+      - {device: cpu2, throughput: 4000}
+      - {device: cpu3, throughput: 5000}
+source:
+  type: raw
+  device: ingress
+sink:
+  type: summary
+  device: ingress

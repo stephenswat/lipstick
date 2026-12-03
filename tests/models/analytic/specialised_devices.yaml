@@ -1,0 +1,51 @@
+# Each device is fast at one algorithm and slow at the other:
+#
+#         k1    k2
+#   d1   100    25
+#   d2    25   100
+#
+# A starts on d1, and a fast link (which never limits) goes to d2.
+#
+# The best split runs k1 on d1 and k2 on d2. Each device is then fully used at
+# 100 events/s. More flow would need one device to run its slow algorithm,
+# which costs 4 times the time of the work that it displaces, so 100 is the
+# maximum.
+#
+# Without the link, d1 would do both: 1 / (1/100 + 1/25) = 20.
+#
+# Expected: 100
+datatypes:
+  A:
+    size: 1
+  B:
+    size: 1
+  C:
+    size: 1
+devices:
+  - d1
+  - d2
+interconnects:
+  - source: d1
+    destination: d2
+    bandwidth: 1000000
+algorithms:
+  k1:
+    in_type: A
+    out_type: B
+    implementations:
+      - device: d1
+        throughput: 100
+      - device: d2
+        throughput: 25
+  k2:
+    in_type: B
+    out_type: C
+    implementations:
+      - device: d1
+        throughput: 25
+      - device: d2
+        throughput: 100
+source:
+  type: A
+  device: d1
+sink: C

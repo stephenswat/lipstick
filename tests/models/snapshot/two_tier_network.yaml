@@ -1,0 +1,53 @@
+# A two-tier network: an ingress server on a spine switch, and two leaf
+# switches with an oversubscribed uplink. Each leaf has two single-device
+# workers with different speeds. One worker on leaf B has a slow
+# half-duplex NIC. Output events are larger than input events.
+#
+# The expected value in the test is the result of the solver, not a
+# derivation.
+datatypes:
+  raw:
+    size: 3
+  reco:
+    size: 5
+devices:
+  - ingress
+  - spine
+  - leaf_a
+  - leaf_b
+  - w_a1
+  - w_a2
+  - w_b1
+  - w_b2
+interconnects:
+  - {source: ingress, destination: spine, bandwidth: 4000}
+  - {source: spine, destination: ingress, bandwidth: 4000}
+  - {source: spine, destination: leaf_a, bandwidth: 1000}
+  - {source: leaf_a, destination: spine, bandwidth: 1000}
+  - {source: spine, destination: leaf_b, bandwidth: 1400}
+  - {source: leaf_b, destination: spine, bandwidth: 1400}
+  - {source: leaf_a, destination: w_a1, bandwidth: 800}
+  - {source: w_a1, destination: leaf_a, bandwidth: 800}
+  - {source: leaf_a, destination: w_a2, bandwidth: 800}
+  - {source: w_a2, destination: leaf_a, bandwidth: 800}
+  - {source: leaf_b, destination: w_b1, bandwidth: 800}
+  - {source: w_b1, destination: leaf_b, bandwidth: 800}
+  - source: leaf_b
+    destination: w_b2
+    bandwidth: 450
+    bidirectional: true
+algorithms:
+  reconstruction:
+    in_type: raw
+    out_type: reco
+    implementations:
+      - {device: w_a1, throughput: 70}
+      - {device: w_a2, throughput: 95}
+      - {device: w_b1, throughput: 130}
+      - {device: w_b2, throughput: 110}
+source:
+  type: raw
+  device: ingress
+sink:
+  type: reco
+  device: ingress

@@ -1,0 +1,27 @@
+# Two devices with no interconnect, and a source and sink given as strings.
+#
+# A string source makes A available on every device, and a string sink accepts
+# B on every device. So each device works on its own, and the throughputs add
+# up: 100 + 50.
+#
+# Expected: 150
+datatypes:
+  A:
+    size: 1
+  B:
+    size: 1
+devices:
+  - d1
+  - d2
+interconnects: []
+algorithms:
+  k:
+    in_type: A
+    out_type: B
+    implementations:
+      - device: d1
+        throughput: 100
+      - device: d2
+        throughput: 50
+source: A
+sink: B

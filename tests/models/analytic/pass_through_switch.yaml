@@ -1,0 +1,40 @@
+# A device with no algorithms (a switch) only passes data through, and it has
+# no capacity of its own.
+#
+# A goes d1 -> sw (uplink 100), then sw -> d2 or sw -> d3 (60 each). The two
+# downlinks can take 120 together, but the uplink limits the flow to 100.
+#
+# Expected: 100
+datatypes:
+  A:
+    size: 1
+  B:
+    size: 1
+devices:
+  - d1
+  - sw
+  - d2
+  - d3
+interconnects:
+  - source: d1
+    destination: sw
+    bandwidth: 100
+  - source: sw
+    destination: d2
+    bandwidth: 60
+  - source: sw
+    destination: d3
+    bandwidth: 60
+algorithms:
+  k:
+    in_type: A
+    out_type: B
+    implementations:
+      - device: d2
+        throughput: 1000
+      - device: d3
+        throughput: 1000
+source:
+  type: A
+  device: d1
+sink: B

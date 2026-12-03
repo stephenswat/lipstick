@@ -1,0 +1,29 @@
+# The sink is pinned to d1, but only d2 can run k. The interconnect goes from
+# d1 to d2 only, so B has no way back to d1.
+#
+# Expected: 0
+datatypes:
+  A:
+    size: 1
+  B:
+    size: 1
+devices:
+  - d1
+  - d2
+interconnects:
+  - source: d1
+    destination: d2
+    bandwidth: 100
+algorithms:
+  k:
+    in_type: A
+    out_type: B
+    implementations:
+      - device: d2
+        throughput: 100
+source:
+  type: A
+  device: d1
+sink:
+  type: B
+  device: d1

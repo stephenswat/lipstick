@@ -1,0 +1,29 @@
+# Two interconnects go from d1 to d2. Both would become the same graph edge,
+# so graph construction must fail, and must not silently keep only the
+# interconnect that comes last.
+datatypes:
+  A:
+    size: 1
+  B:
+    size: 1
+devices:
+  - d1
+  - d2
+interconnects:
+  - source: d1
+    destination: d2
+    bandwidth: 100
+  - source: d1
+    destination: d2
+    bandwidth: 50
+algorithms:
+  k:
+    in_type: A
+    out_type: B
+    implementations:
+      - device: d2
+        throughput: 1000
+source:
+  type: A
+  device: d1
+sink: B

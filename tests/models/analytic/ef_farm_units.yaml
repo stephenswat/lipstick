@@ -1,0 +1,71 @@
+# The same model as ef_farm_example.yaml, but with units in the values. The
+# result must be the same: 12.5 GB/s / 50 MB = 250 events/s on each 100G
+# uplink, for two servers.
+#
+# The units are mixed on purpose (Gbps, GB/s, GBps), to check that they all
+# convert to the same base unit.
+#
+# Expected: 500
+datatypes:
+  raw:
+    size: 20 MB
+  processed:
+    size: 400 Mb # 50 MB, given in bits
+devices:
+  - ingress
+  - switch
+  - host1
+  - gpu1
+  - host2
+  - gpu2
+interconnects:
+  # Ingress server <-> switch, 400 Gbps Ethernet.
+  - source: ingress
+    destination: switch
+    bandwidth: 400 Gbps
+  - source: switch
+    destination: ingress
+    bandwidth: 50 GB/s
+  # Switch <-> GPU server 1, 100 Gbps Ethernet.
+  - source: switch
+    destination: host1
+    bandwidth: 100 Gbps
+  - source: host1
+    destination: switch
+    bandwidth: 12.5 GB/s
+  # Switch <-> GPU server 2, 100 Gbps Ethernet.
+  - source: switch
+    destination: host2
+    bandwidth: 100Gbps
+  - source: host2
+    destination: switch
+    bandwidth: 12.5 GBps
+  # GPU server 1, host <-> GPU over PCIe.
+  - source: host1
+    destination: gpu1
+    bandwidth: 25 GB/s
+  - source: gpu1
+    destination: host1
+    bandwidth: 25 GB/s
+  # GPU server 2, host <-> GPU over PCIe.
+  - source: host2
+    destination: gpu2
+    bandwidth: 25 GB/s
+  - source: gpu2
+    destination: host2
+    bandwidth: 200 Gbps
+algorithms:
+  event_filter:
+    in_type: raw
+    out_type: processed
+    implementations:
+      - device: gpu1
+        throughput: 300
+      - device: gpu2
+        throughput: 300
+source:
+  type: raw
+  device: ingress
+sink:
+  type: processed
+  device: ingress

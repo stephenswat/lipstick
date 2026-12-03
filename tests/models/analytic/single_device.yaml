@@ -1,0 +1,23 @@
+# One algorithm on one device.
+#
+# The device spends all its time on k, so the throughput is the throughput
+# of k.
+#
+# Expected: 100
+datatypes:
+  A:
+    size: 1
+  B:
+    size: 1
+devices:
+  - d1
+interconnects: []
+algorithms:
+  k:
+    in_type: A
+    out_type: B
+    implementations:
+      - device: d1
+        throughput: 100
+source: A
+sink: B

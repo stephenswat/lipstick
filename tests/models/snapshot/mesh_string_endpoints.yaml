@@ -1,0 +1,53 @@
+# Five devices in a partial mesh with a mix of one-way and half-duplex
+# links. The source and sink are strings, so the input is free on every
+# device and the output sinks on every device. Each device can run only
+# some of the three steps, so data must move between devices.
+#
+# The expected value in the test is the result of the solver, not a
+# derivation.
+datatypes:
+  A:
+    size: 8
+  B:
+    size: 3
+  C:
+    size: 7
+  D:
+    size: 1
+devices:
+  - n1
+  - n2
+  - n3
+  - n4
+  - n5
+interconnects:
+  - {source: n1, destination: n2, bandwidth: 60}
+  - {source: n2, destination: n3, bandwidth: 45, bidirectional: true}
+  - {source: n3, destination: n4, bandwidth: 80}
+  - {source: n4, destination: n1, bandwidth: 35}
+  - {source: n1, destination: n5, bandwidth: 50, bidirectional: true}
+  - {source: n5, destination: n3, bandwidth: 25}
+  - {source: n4, destination: n5, bandwidth: 40}
+algorithms:
+  k1:
+    in_type: A
+    out_type: B
+    implementations:
+      - {device: n1, throughput: 12}
+      - {device: n4, throughput: 7}
+  k2:
+    in_type: B
+    out_type: C
+    implementations:
+      - {device: n2, throughput: 9}
+      - {device: n3, throughput: 14}
+      - {device: n5, throughput: 5}
+  k3:
+    in_type: C
+    out_type: D
+    implementations:
+      - {device: n3, throughput: 6}
+      - {device: n4, throughput: 11}
+      - {device: n5, throughput: 8}
+source: A
+sink: D

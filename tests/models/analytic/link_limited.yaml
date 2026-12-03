@@ -1,0 +1,29 @@
+# A starts on d1 and must cross one link to d2, which runs k.
+#
+# The link moves bandwidth / size = 100 / 1 = 100 events/s of A. The device
+# can do 1000, so the link is the bottleneck.
+#
+# Expected: 100
+datatypes:
+  A:
+    size: 1
+  B:
+    size: 1
+devices:
+  - d1
+  - d2
+interconnects:
+  - source: d1
+    destination: d2
+    bandwidth: 100
+algorithms:
+  k:
+    in_type: A
+    out_type: B
+    implementations:
+      - device: d2
+        throughput: 1000
+source:
+  type: A
+  device: d1
+sink: B

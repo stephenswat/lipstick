@@ -1,0 +1,33 @@
+# A starts on d1 and can go to d2 or to d3, which both run k. The two paths
+# are independent, so their link capacities add up: 30 + 70.
+#
+# Expected: 100
+datatypes:
+  A:
+    size: 1
+  B:
+    size: 1
+devices:
+  - d1
+  - d2
+  - d3
+interconnects:
+  - source: d1
+    destination: d2
+    bandwidth: 30
+  - source: d1
+    destination: d3
+    bandwidth: 70
+algorithms:
+  k:
+    in_type: A
+    out_type: B
+    implementations:
+      - device: d2
+        throughput: 1000
+      - device: d3
+        throughput: 1000
+source:
+  type: A
+  device: d1
+sink: B

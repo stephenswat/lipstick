@@ -1,0 +1,50 @@
+# One link carries two data types, which share its bandwidth.
+#
+# A (size 2) starts on d1. k1 turns A into B (size 1) on d1 (slow, 50) or on
+# d2 (fast). k2 turns B into C on d2 only, and C sinks on d2. So each event
+# crosses the link d1 -> d2 as A or as B.
+#
+# Let a be the events that cross as A, and b the events that cross as B:
+#
+#   link:      2a + b <= 100
+#   k1 on d1:       b <= 50
+#
+# B is the smaller type, so the solver sends as much as possible as B:
+# b = 50, then a = (100 - 50) / 2 = 25. The compute on d2 does not limit.
+#
+# Expected: 75
+datatypes:
+  A:
+    size: 2
+  B:
+    size: 1
+  C:
+    size: 1
+devices:
+  - d1
+  - d2
+interconnects:
+  - source: d1
+    destination: d2
+    bandwidth: 100
+algorithms:
+  k1:
+    in_type: A
+    out_type: B
+    implementations:
+      - device: d1
+        throughput: 50
+      - device: d2
+        throughput: 1000
+  k2:
+    in_type: B
+    out_type: C
+    implementations:
+      - device: d2
+        throughput: 1000
+source:
+  type: A
+  device: d1
+sink:
+  type: C
+  device: d2
