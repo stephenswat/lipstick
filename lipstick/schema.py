@@ -2,23 +2,27 @@ import typing
 
 import pydantic
 
+import lipstick.units
+
+DataSize = typing.Annotated[
+    int, pydantic.BeforeValidator(lipstick.units.parse_size), pydantic.Field(gt=0)
+]
+
+Bandwidth = typing.Annotated[
+    int, pydantic.BeforeValidator(lipstick.units.parse_bandwidth), pydantic.Field(gt=0)
+]
+
 
 class DataType(pydantic.BaseModel):
-    size: int
+    size: DataSize
     count: int
 
 
 class Interconnect(pydantic.BaseModel):
     source: str
     destination: str
-    bandwidth: int
+    bandwidth: Bandwidth
     bidirectional: typing.Optional[bool] = False
-
-    @pydantic.validator("bandwidth")
-    def bandwidth_positive(v):
-        if v <= 0:
-            raise ValueError("Interconnect bandwidth must be positive and non-zero")
-        return v
 
 
 class Implementation(pydantic.BaseModel):
