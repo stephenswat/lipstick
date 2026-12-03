@@ -6,7 +6,6 @@ import pathlib
 import matplotlib.pyplot
 import networkx
 import yaml
-
 import z3
 
 import lipstick
@@ -91,7 +90,7 @@ def main():
         elif isinstance(f, z3.RatNumRef):
             throughput = float(f.as_fraction())
         else:
-            raise ValueError("Unknown Z3 type %s!" % str(type(t)))
+            raise ValueError("Unknown Z3 type %s!" % str(type(f)))
 
         log.info(
             "Maximum achievable throughput is [bold yellow]%.2f Hz[/]",
