@@ -14,11 +14,14 @@ Bandwidth = typing.Annotated[
 
 
 class DataType(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(extra="forbid")
+
     size: DataSize
-    count: int
 
 
 class Interconnect(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(extra="forbid")
+
     source: str
     destination: str
     bandwidth: Bandwidth
@@ -26,22 +29,30 @@ class Interconnect(pydantic.BaseModel):
 
 
 class Implementation(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(extra="forbid")
+
     device: str
     throughput: float
 
 
 class Algorithm(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(extra="forbid")
+
     in_type: str
     out_type: str
     implementations: typing.List[Implementation]
 
 
 class DataTypeDevice(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(extra="forbid")
+
     type_: str = pydantic.Field(alias="type")
     device: str
 
 
 class TaskGraph(pydantic.BaseModel):
+    model_config = pydantic.ConfigDict(extra="forbid")
+
     datatypes: typing.Dict[str, DataType]
     devices: typing.List[str]
     interconnects: typing.List[Interconnect]

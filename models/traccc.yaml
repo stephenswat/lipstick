@@ -1,19 +1,14 @@
 datatypes:
   hits:
     size: 1
-    count: 1
   measurements:
     size: 1
-    count: 1
   spacepoints:
     size: 1
-    count: 1
   seeds:
     size: 1
-    count: 1
   prototracks:
     size: 1
-    count: 1
 devices:
   - A5000
   - Epyc

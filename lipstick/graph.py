@@ -33,14 +33,14 @@ def reify(tg: lipstick.schema.TaskGraph) -> networkx.DiGraph:
             g.add_edge(
                 (t, i.source),
                 (t, i.destination),
-                **{"resource": res, "ratio": i.bandwidth / (tv.size * tv.count)},
+                **{"resource": res, "ratio": i.bandwidth / tv.size},
             )
 
             if i.bidirectional:
                 g.add_edge(
                     (t, i.destination),
                     (t, i.source),
-                    **{"resource": res, "ratio": i.bandwidth / (tv.size * tv.count)},
+                    **{"resource": res, "ratio": i.bandwidth / tv.size},
                 )
 
     for a in tg.algorithms.values():
