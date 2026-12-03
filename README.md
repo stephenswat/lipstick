@@ -18,15 +18,15 @@ than as discrete objects, which makes scheduling difficult.
 
 ## Usage
 
-First, make sure that _poetry_ is installed, and then use that to install
+First, make sure that _uv_ is installed, and then use that to install
 _Lipstick_'s dependencies:
 
 ```bash
-poetry install
+uv sync
 ```
 
 Then run _Lipstick_ on a model file:
 
 ```bash
-poetry run lipstick models/traccc.yaml
+uv run lipstick models/traccc.yaml
 ```
