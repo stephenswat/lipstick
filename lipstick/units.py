@@ -1,27 +1,24 @@
 import re
 import typing
 
+SI_MULTIPLIERS = {
+    "": 1,
+    "k": 1000**1,
+    "Ki": 1024**1,
+    "M": 1000**2,
+    "Mi": 1024**2,
+    "G": 1000**3,
+    "Gi": 1024**3,
+    "T": 1000**4,
+    "Ti": 1024**4,
+}
+
 
 def si_multiplier(s: str) -> int:
-    if s == "":
-        sm = 1
-    elif s == "k":
-        sm = 1000**1
-    elif s == "Ki":
-        sm = 1024**1
-    elif s == "M":
-        sm = 1000**2
-    elif s == "Mi":
-        sm = 1024**2
-    elif s == "G":
-        sm = 1000**3
-    elif s == "Gi":
-        sm = 1024**3
-    elif s == "T":
-        sm = 1000**4
-    elif s == "Ti":
-        sm = 1024**4
-    return sm
+    try:
+        return SI_MULTIPLIERS[s]
+    except KeyError:
+        raise ValueError('Unknown unit prefix "%s"' % s) from None
 
 
 def parse_size(val: typing.Any):
